@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SupportAI — Intelligent Customer Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #080c14;
+  --surface:  #0d1424;
+  --card:     #111b2e;
+  --border:   #1e2d47;
+  --border2:  #253650;
+  --accent:   #3b82f6;
+  --accent2:  #60a5fa;
+  --gold:     #f59e0b;
+  --gold2:    #fbbf24;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --text:     #e2e8f0;
+  --text2:    #94a3b8;
+  --text3:    #4b6280;
+  --user-bg:  #1e3a5f;
+  --bot-bg:   #111b2e;
+  --r:        14px;
+  --r2:       20px;
+  --shadow:   0 4px 24px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow:hidden;
+  display:flex;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.4;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:272px;min-width:272px;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:24px 16px;gap:24px;
+  overflow:hidden;position:relative;
+}
+.sidebar::after{
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(59,130,246,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.logo{display:flex;align-items:center;gap:11px;padding-bottom:4px}
+.logo-icon{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;box-shadow:0 0 18px rgba(59,130,246,.3);flex-shrink:0;
+}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px}
+.logo-tag{font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+.status-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:100px;padding:8px 14px;font-size:12.5px;color:var(--text2);
+}
+.sdot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:pdot 2s ease-in-out infinite;flex-shrink:0;
+}
+.sdot.off{background:var(--red);box-shadow:0 0 8px var(--red);animation:none}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+.slabel{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:0 2px}
+.qa-list{display:flex;flex-direction:column;gap:5px}
+.qa-btn{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:10px 13px;
+  color:var(--text2);font-size:13px;cursor:pointer;
+  transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif;
+}
+.qa-btn:hover{background:#162035;border-color:var(--accent);color:var(--text);transform:translateX(3px);box-shadow:0 0 12px rgba(59,130,246,.1)}
+.qi{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.qi.b{background:rgba(59,130,246,.15)}
+.qi.g{background:rgba(245,158,11,.15)}
+.qi.e{background:rgba(16,185,129,.15)}
+.qi.r{background:rgba(239,68,68,.15)}
+.qa-info{flex:1}
+.qa-main{font-weight:500;color:var(--text);font-size:12.5px}
+.qa-sub{font-size:10.5px;color:var(--text3);margin-top:1px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:11px 12px}
+.stat-v{font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:var(--text)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.tl{display:flex;align-items:center;gap:13px}
+.av{
+  width:37px;height:37px;border-radius:50%;
+  background:linear-gradient(135deg,#1e40af,var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;border:2px solid var(--border2);position:relative;
+}
+.av::after{
+  content:'';position:absolute;bottom:1px;right:1px;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--green);border:2px solid var(--surface);
+}
+.an{font-family:'Syne',sans-serif;font-weight:700;font-size:14.5px}
+.ad{font-size:11.5px;color:var(--text3);margin-top:1px}
+.tr{display:flex;gap:7px}
+.ib{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;transition:all .2s;color:var(--text2);
+}
+.ib:hover{background:var(--border);color:var(--text)}
+
+/* ── CHAT WINDOW ── */
+.chat-win{
+  flex:1;overflow-y:auto;padding:24px;
+  display:flex;flex-direction:column;gap:18px;
+  scroll-behavior:smooth;
+}
+.chat-win::-webkit-scrollbar{width:3px}
+.chat-win::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.welcome{
+  background:linear-gradient(135deg,rgba(30,58,95,.45) 0%,rgba(17,27,46,.45) 100%);
+  border:1px solid var(--border2);border-radius:var(--r2);
+  padding:30px;text-align:center;max-width:480px;margin:16px auto 0;
+  animation:fu .5s ease both;
+}
+.we{font-size:44px;margin-bottom:14px;display:block}
+.wt{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;margin-bottom:8px}
+.ws{color:var(--text2);font-size:13.5px;line-height:1.65}
+.wchips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:18px}
+.chip{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:100px;padding:6px 13px;
+  font-size:12px;color:var(--text2);cursor:pointer;transition:all .2s;
+}
+.chip:hover{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent2)}
+
+/* Messages */
+.mrow{display:flex;gap:11px;animation:fu .3s ease both}
+.mrow.user{flex-direction:row-reverse}
+.mav{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;margin-top:3px;
+  border:1.5px solid var(--border2);
+}
+.mav.bot{background:linear-gradient(135deg,#1e40af,var(--accent))}
+.mav.user{background:var(--user-bg)}
+.mbody{max-width:72%;display:flex;flex-direction:column;gap:3px}
+.mrow.user .mbody{align-items:flex-end}
+.msender{font-size:10.5px;color:var(--text3);padding:0 3px}
+.mbubble{
+  padding:12px 16px;border-radius:var(--r2);
+  font-size:14px;line-height:1.65;word-break:break-word;
+}
+.mbubble.bot{background:var(--bot-bg);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text)}
+.mbubble.user{background:var(--user-bg);border:1px solid #2d5a8e;border-bottom-right-radius:4px;color:var(--text)}
+.tbadge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);
+  border-radius:100px;padding:3px 10px;
+  font-size:11px;color:var(--gold2);font-family:'DM Mono',monospace;
+  margin-bottom:7px;
+}
+.mtime{font-size:10px;color:var(--text3);padding:0 3px}
+
+/* Typing */
+.trow{display:flex;gap:11px;animation:fu .3s ease both}
+.tbubble{
+  background:var(--bot-bg);border:1px solid var(--border);
+  border-radius:var(--r2);border-bottom-left-radius:4px;
+  padding:14px 17px;display:flex;gap:5px;align-items:center;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:bounce .9s ease infinite}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.30s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+/* Tool exec */
+.texec{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);
+  border-radius:11px;padding:9px 13px;
+  font-size:12px;color:var(--accent2);font-family:'DM Mono',monospace;
+  animation:fu .3s ease both;
+}
+.tspinner{
+  width:13px;height:13px;border:2px solid rgba(59,130,246,.25);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .7s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── INPUT ── */
+.input-area{
+  padding:16px 24px;border-top:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.sug-row{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.sug{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:100px;padding:5px 12px;
+  font-size:12px;color:var(--text2);cursor:pointer;
+  transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+.sug:hover{border-color:var(--accent);color:var(--accent2);background:rgba(59,130,246,.07)}
+.ibox{
+  display:flex;align-items:flex-end;gap:9px;
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:15px;padding:9px 9px 9px 17px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.ibox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+#mi{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;
+  resize:none;max-height:110px;line-height:1.5;padding:2px 0;
+}
+#mi::placeholder{color:var(--text3)}
+#mi::-webkit-scrollbar{display:none}
+.iact{display:flex;gap:6px;align-items:flex-end;padding-bottom:1px}
+.abtn{
+  width:34px;height:34px;border-radius:9px;
+  background:none;border:1px solid var(--border);
+  color:var(--text3);cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.abtn:hover{border-color:var(--border2);color:var(--text2)}
+.sbtn{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),#1d4ed8);
+  border:none;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;transition:all .2s;
+  box-shadow:0 2px 12px rgba(59,130,246,.35);flex-shrink:0;
+}
+.sbtn:hover{transform:scale(1.07);box-shadow:0 4px 20px rgba(59,130,246,.5)}
+.sbtn:active{transform:scale(.95)}
+.sbtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.ihint{font-size:10.5px;color:var(--text3);margin-top:7px;text-align:center}
+kbd{background:var(--card);padding:1px 5px;border-radius:4px;font-size:9.5px;border:1px solid var(--border)}
+
+/* ── RIGHT PANEL ── */
+.rpanel{
+  width:288px;min-width:288px;
+  background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;padding:22px 16px;
+  gap:20px;overflow-y:auto;
+}
+.rpanel::-webkit-scrollbar{width:3px}
+.rpanel::-webkit-scrollbar-thumb{background:var(--border)}
+.ptitle{font-family:'Syne',sans-serif;font-weight:700;font-size:12.5px;color:var(--text);letter-spacing:.02em}
+.afeed{display:flex;flex-direction:column;gap:7px}
+.aitem{
+  display:flex;gap:9px;align-items:flex-start;
+  padding:9px 11px;background:var(--card);
+  border:1px solid var(--border);border-radius:10px;
+  animation:fu .3s ease both;
+}
+.aicon{font-size:15px;flex-shrink:0;margin-top:1px}
+.atext{font-size:12px;color:var(--text2);line-height:1.4}
+.atext strong{color:var(--text);font-weight:500}
+.atime{font-size:10px;color:var(--text3);margin-top:2px}
+.clist{display:flex;flex-direction:column;gap:5px}
+.citem{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 11px;background:var(--card);
+  border:1px solid var(--border);border-radius:9px;
+  font-size:12px;color:var(--text2);
+}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.pwrd{
+  margin-top:auto;text-align:center;
+  font-size:11px;color:var(--text3);padding-top:12px;
+  border-top:1px solid var(--border);line-height:1.7;
+}
+.pwrd span{color:var(--accent2)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:11px;padding:11px 17px;
+  font-size:13px;color:var(--text);
+  box-shadow:var(--shadow);z-index:9998;
+  animation:fu .3s ease;display:flex;align-items:center;gap:8px;
+}
+
+@media(max-width:1100px){.rpanel{display:none}}
+@media(max-width:700px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <div>
+      <div class="logo-name">SupportAI</div>
+      <div class="logo-tag">Powered by LangGraph</div>
+    </div>
+  </div>
+
+  <div class="status-pill">
+    <div class="sdot" id="sdot"></div>
+    <span id="stext">Connecting…</span>
+  </div>
+
+  <div>
+    <div class="slabel" style="margin-bottom:9px">Quick Actions</div>
+    <div class="qa-list">
+      <button class="qa-btn" onclick="sendQ('Where is my order ORD-1234?')">
+        <div class="qi b">📦</div>
+        <div class="qa-info"><div class="qa-main">Order Status</div><div class="qa-sub">Track your shipment</div></div>
+      </button>
+      <button class="qa-btn" onclick="sendQ('I need a refund for order ORD-5678, item was damaged')">
+        <div class="qi g">💰</div>
+        <div class="qa-info"><div class="qa-main">Request Refund</div><div class="qa-sub">Start return process</div></div>
+      </button>
+      <button class="qa-btn" onclick="sendQ('Can you look up account USR-001?')">
+        <div class="qi e">👤</div>
+        <div class="qa-info"><div class="qa-main">Account Info</div><div class="qa-sub">View profile details</div></div>
+      </button>
+      <button class="qa-btn" onclick="sendQ('What are your support hours?')">
+        <div class="qi r">💬</div>
+        <div class="qa-info"><div class="qa-main">General Help</div><div class="qa-sub">FAQs &amp; contact</div></div>
+      </button>
+    </div>
+  </div>
+
+  <div style="flex:1">
+    <div class="slabel" style="margin-bottom:9px">Session Stats</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-v" id="mc">0</div><div class="stat-l">Messages</div></div>
+      <div class="stat-card"><div class="stat-v" id="tc">0</div><div class="stat-l">Tools Used</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="tl">
+      <div class="av">🤖</div>
+      <div>
+        <div class="an">Support Agent</div>
+        <div class="ad">AI-powered · LangGraph · Real-time</div>
+      </div>
+    </div>
+    <div class="tr">
+      <button class="ib" onclick="clearChat()" title="Clear chat">🗑</button>
+      <button class="ib" onclick="exportChat()" title="Export">📥</button>
+      <button class="ib" onclick="toggleTheme()" id="thBtn" title="Theme">☀️</button>
+    </div>
+  </header>
+
+  <div class="chat-win" id="cw">
+    <div class="welcome" id="wcard">
+      <span class="we">👋</span>
+      <div class="wt">How can I help you today?</div>
+      <div class="ws">I'm your AI-powered support agent. I can look up<br/>orders, process refunds, and answer any questions.</div>
+      <div class="wchips">
+        <div class="chip" onclick="sendQ('Track order ORD-1234')">📦 Track order</div>
+        <div class="chip" onclick="sendQ('Refund for ORD-5678 – wrong item')">💸 Refund</div>
+        <div class="chip" onclick="sendQ('Account details for USR-001')">👤 My account</div>
+        <div class="chip" onclick="sendQ('What is your return policy?')">❓ Help</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="sug-row" id="sugrow">
+      <button class="sug" onclick="sendQ('Where is order ORD-1234?')">📦 Track ORD-1234</button>
+      <button class="sug" onclick="sendQ('Refund for order ORD-5678')">💸 Refund ORD-5678</button>
+      <button class="sug" onclick="sendQ('User info for USR-002')">👤 User USR-002</button>
+      <button class="sug" onclick="sendQ('What is your return policy?')">❓ Return policy</button>
+    </div>
+    <div class="ibox">
+      <textarea id="mi" placeholder="Type your message…" rows="1"
+        onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      <div class="iact">
+        <button class="abtn" title="Attach">📎</button>
+        <button class="sbtn" id="sbtn" onclick="send()" title="Send">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="ihint"><kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> new line</div>
+  </div>
+</main>
+
+<!-- RIGHT PANEL -->
+<aside class="rpanel">
+  <div>
+    <div class="ptitle" style="margin-bottom:11px">🔔 Live Activity</div>
+    <div class="afeed" id="afeed">
+      <div class="aitem">
+        <div class="aicon">🚀</div>
+        <div><div class="atext"><strong>Agent ready</strong><br/>Waiting for your message</div><div class="atime">Just now</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ptitle" style="margin-bottom:11px">⚡ Capabilities</div>
+    <div class="clist">
+      <div class="citem"><div class="cdot"></div>Order tracking &amp; status</div>
+      <div class="citem"><div class="cdot"></div>Refund processing</div>
+      <div class="citem"><div class="cdot"></div>Account management</div>
+      <div class="citem"><div class="cdot"></div>Shipping inquiries</div>
+      <div class="citem"><div class="cdot"></div>Policy information</div>
+      <div class="citem"><div class="cdot"></div>General support</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ptitle" style="margin-bottom:11px">📊 Tool Usage</div>
+    <div id="tstats"><div style="font-size:12px;color:var(--text3);text-align:center;padding:10px 0">No tools called yet</div></div>
+  </div>
+
+  <div class="pwrd">
+    Built with <span>LangGraph</span> + <span>FastAPI</span><br/>
+    <span style="font-size:10px;color:var(--text3)">http://localhost:8000</span>
+  </div>
+</aside>
+
+<script>
+const API = 'http://localhost:8000';
+let busy=false, msgN=0, toolN=0, tStats={};
+
+/* health check */
+async function ping(){
+  try{
+    const r=await fetch(`${API}/health`,{signal:AbortSignal.timeout(3000)});
+    setOnline(r.ok);
+  }catch{setOnline(false);}
+}
+function setOnline(v){
+  document.getElementById('sdot').className='sdot'+(v?'':' off');
+  document.getElementById('stext').textContent=v?'Agent Online':'Backend Offline';
+  if(!v) toast('⚠️ Cannot reach localhost:8000 — is app.py running?',5000);
+}
+ping(); setInterval(ping,15000);
+
+/* helpers */
+function T(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+function scrollB(){const w=document.getElementById('cw');setTimeout(()=>w.scrollTo({top:w.scrollHeight,behavior:'smooth'}),60)}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+
+/* send */
+async function send(){
+  const inp=document.getElementById('mi');
+  const txt=inp.value.trim();
+  if(!txt||busy) return;
+
+  const wc=document.getElementById('wcard');
+  if(wc) wc.remove();
+  document.getElementById('sugrow').style.display='none';
+
+  addMsg('user',txt,null);
+  inp.value=''; inp.style.height='auto';
+  msgN++; document.getElementById('mc').textContent=msgN;
+
+  showTyping(); busy=true;
+  document.getElementById('sbtn').disabled=true;
+  addAct('💬',`Processing: "${txt.slice(0,28)}${txt.length>28?'…':''}"`,T());
+
+  try{
+    const res=await fetch(`${API}/chat`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:txt})
+    });
+    hideTyping(); busy=false;
+    document.getElementById('sbtn').disabled=false;
+
+    if(!res.ok){
+      const e=await res.text();
+      addMsg('bot',`⚠️ Server error ${res.status}: ${e}`,null);
+      addAct('❌',`Error ${res.status}`,T());
+      return;
+    }
+
+    const d=await res.json();
+
+    if(d.tool_used){
+      showToolExec(d.tool_used);
+      await delay(700);
+      toolN++; tStats[d.tool_used]=(tStats[d.tool_used]||0)+1;
+      document.getElementById('tc').textContent=toolN;
+      refreshTStats();
+      addAct('🔧',`Tool: <strong>${d.tool_used}</strong>`,T());
+    }
+
+    addMsg('bot', d.response||'Sorry, I could not process that.', d.tool_used);
+    addAct('✅','Response delivered',T());
+
+  }catch(err){
+    hideTyping(); busy=false;
+    document.getElementById('sbtn').disabled=false;
+    addMsg('bot','⚠️ Could not reach the backend.\n\nMake sure **app.py** is running:\n`python app.py`',null);
+    addAct('❌','Connection failed',T());
+    setOnline(false);
+  }
+}
+
+function sendQ(m){document.getElementById('mi').value=m; send();}
+
+/* render message */
+function addMsg(role,text,tool){
+  const w=document.getElementById('cw');
+  const row=document.createElement('div');
+  row.className=`mrow ${role}`;
+
+  const badge=role==='bot'&&tool
+    ?`<div class="tbadge">🔧 ${tool}</div>`:'';
+
+  row.innerHTML=`
+    <div class="mav ${role}">${role==='bot'?'🤖':'👤'}</div>
+    <div class="mbody">
+      <div class="msender">${role==='bot'?'Support Agent':'You'}</div>
+      <div class="mbubble ${role}">${badge}${fmt(text)}</div>
+      <div class="mtime">${T()}</div>
+    </div>`;
+  w.appendChild(row); scrollB();
+}
+
+function fmt(t){
+  return t
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code style="background:rgba(255,255,255,.07);padding:1px 6px;border-radius:4px;font-family:\'DM Mono\',monospace;font-size:12.5px">$1</code>')
+    .replace(/\n/g,'<br/>');
+}
+
+function showTyping(){
+  const w=document.getElementById('cw');
+  const el=document.createElement('div');
+  el.id='tr'; el.className='trow';
+  el.innerHTML=`<div class="mav bot">🤖</div><div class="tbubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  w.appendChild(el); scrollB();
+}
+function hideTyping(){const t=document.getElementById('tr');if(t)t.remove();}
+
+function showToolExec(name){
+  const w=document.getElementById('cw');
+  const el=document.createElement('div');
+  el.id='tex'; el.className='texec';
+  el.innerHTML=`<div class="tspinner"></div>Calling <strong style="color:var(--gold2)">${name}</strong>…`;
+  w.appendChild(el); scrollB();
+  setTimeout(()=>{if(el.parentNode)el.remove();},1300);
+}
+
+/* activity */
+function addAct(icon,text,time){
+  const feed=document.getElementById('afeed');
+  const el=document.createElement('div');
+  el.className='aitem';
+  el.innerHTML=`<div class="aicon">${icon}</div><div><div class="atext">${text}</div><div class="atime">${time}</div></div>`;
+  feed.insertBefore(el,feed.firstChild);
+  while(feed.children.length>6) feed.removeChild(feed.lastChild);
+}
+
+/* tool stats */
+const TOOL_COLORS={get_order_status:'#3b82f6',get_user_info:'#10b981',create_refund_request:'#f59e0b'};
+const TOOL_LABELS={get_order_status:'📦 Order Status',get_user_info:'👤 User Info',create_refund_request:'💰 Refund'};
+function refreshTStats(){
+  const el=document.getElementById('tstats');
+  const max=Math.max(...Object.values(tStats),1);
+  el.innerHTML=Object.entries(tStats).map(([k,v])=>`
+    <div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px">
+        <span>${TOOL_LABELS[k]||k}</span><span style="color:var(--text);font-weight:600">${v}×</span>
+      </div>
+      <div style="height:3px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;background:${TOOL_COLORS[k]||'var(--accent)'};border-radius:3px;width:${(v/max*100).toFixed(0)}%;transition:width .4s ease"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* clear / export */
+function clearChat(){
+  const w=document.getElementById('cw');
+  w.innerHTML='';
+  msgN=toolN=0; tStats={};
+  document.getElementById('mc').textContent='0';
+  document.getElementById('tc').textContent='0';
+  document.getElementById('tstats').innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:10px 0">No tools called yet</div>';
+  document.getElementById('sugrow').style.display='flex';
+  const wc=document.createElement('div');
+  wc.className='welcome'; wc.id='wcard';
+  wc.innerHTML=`<span class="we">👋</span><div class="wt">How can I help you today?</div><div class="ws">I'm your AI-powered support agent. I can look up<br/>orders, process refunds, and answer any questions.</div><div class="wchips"><div class="chip" onclick="sendQ('Track order ORD-1234')">📦 Track order</div><div class="chip" onclick="sendQ('Refund for ORD-5678 – wrong item')">💸 Refund</div><div class="chip" onclick="sendQ('Account details for USR-001')">👤 My account</div><div class="chip" onclick="sendQ('What is your return policy?')">❓ Help</div></div>`;
+  w.appendChild(wc);
+  toast('🗑️ Chat cleared');
+}
+
+function exportChat(){
+  const rows=document.querySelectorAll('.mrow');
+  let out=`SupportAI Chat Export — ${new Date().toLocaleString()}\n${'─'.repeat(48)}\n\n`;
+  rows.forEach(r=>{
+    const role=r.classList.contains('user')?'YOU':'AGENT';
+    const txt=r.querySelector('.mbubble')?.innerText.replace(/\n+/g,' ').trim()||'';
+    const time=r.querySelector('.mtime')?.textContent||'';
+    out+=`[${time}] ${role}: ${txt}\n\n`;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));
+  a.download=`chat-${Date.now()}.txt`; a.click();
+  toast('📥 Chat exported');
+}
+
+/* theme */
+let light=false;
+function toggleTheme(){
+  light=!light;
+  document.getElementById('thBtn').textContent=light?'🌙':'☀️';
+  const d=document.documentElement;
+  if(light){
+    d.style.setProperty('--bg','#f1f5f9');
+    d.style.setProperty('--surface','#ffffff');
+    d.style.setProperty('--card','#f8fafc');
+    d.style.setProperty('--border','#e2e8f0');
+    d.style.setProperty('--border2','#cbd5e1');
+    d.style.setProperty('--text','#0f172a');
+    d.style.setProperty('--text2','#475569');
+    d.style.setProperty('--text3','#94a3b8');
+    d.style.setProperty('--bot-bg','#ffffff');
+    d.style.setProperty('--user-bg','#dbeafe');
+  }else{
+    d.style.setProperty('--bg','#080c14');
+    d.style.setProperty('--surface','#0d1424');
+    d.style.setProperty('--card','#111b2e');
+    d.style.setProperty('--border','#1e2d47');
+    d.style.setProperty('--border2','#253650');
+    d.style.setProperty('--text','#e2e8f0');
+    d.style.setProperty('--text2','#94a3b8');
+    d.style.setProperty('--text3','#4b6280');
+    d.style.setProperty('--bot-bg','#111b2e');
+    d.style.setProperty('--user-bg','#1e3a5f');
+  }
+}
+
+/* toast */
+function toast(msg,dur=2800){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},dur);
+}
+
+window.addEventListener('load',()=>document.getElementById('mi').focus());
+</script>
+</body>
+</html>
